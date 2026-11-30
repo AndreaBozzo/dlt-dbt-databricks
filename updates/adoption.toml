@@ -33,10 +33,10 @@ validation = [
 name = "dbt-databricks"
 
 [dependency.observed]
-version = "1.13.0"
-released = "2026-10-29"
-seen = "2026-10-30"
-source = "https://github.com/databricks/dbt-databricks/releases/tag/v1.13.0"
+version = "1.13.1"
+released = "2026-11-19"
+seen = "2026-11-30"
+source = "https://github.com/databricks/dbt-databricks/releases/tag/v1.13.1"
 
 [dependency.adopted]
 version = "1.13.0"
@@ -46,15 +46,16 @@ validation = [
   "https://github.com/AndreaBozzo/dlt-dbt-databricks/pull/63",
   "https://github.com/AndreaBozzo/dlt-dbt-databricks/actions/runs/41229523989",
 ]
+adoption_note = "Not adopted: 1.13.1 (2026-11-19) is available; it has not been validated against this repo."
 
 [[dependency]]
 name = "databricks-sdk"
 
 [dependency.observed]
-version = "0.167.0"
-released = "2026-11-16"
-seen = "2026-11-16"
-source = "https://github.com/databricks/databricks-sdk-py/releases/tag/v0.167.0"
+version = "0.171.0"
+released = "2026-11-25"
+seen = "2026-11-30"
+source = "https://github.com/databricks/databricks-sdk-py/releases/tag/v0.171.0"
 
 [dependency.adopted]
 version = "0.117.0"
@@ -63,7 +64,7 @@ change = "https://github.com/AndreaBozzo/dlt-dbt-databricks/commit/b361a3e088cd3
 validation = []
 validation_note = "The stack refresh commit has no pull request and no retained CI run."
 # Required while observed is newer than adopted.
-adoption_note = "Held by the adapter: dbt-databricks 1.13.0 requires databricks-sdk<0.118.0."
+adoption_note = "Not adopted: the repo holds dbt-databricks 1.13.0, which requires databricks-sdk<0.118.0. The available dbt-databricks 1.13.1 raises that cap to <0.158.0, so the newest SDK it admits is below 0.158.0; adopting either needs a separate change."
 
 [[claim]]
 id = "certifi-floor-from-dbt-databricks-1.12.8"

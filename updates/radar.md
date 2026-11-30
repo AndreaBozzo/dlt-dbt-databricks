@@ -6,6 +6,25 @@ and checked with `make radar-check`; see [README.md](README.md#available-versus-
 
 ---
 
+## 2026-11-30 — dbt-databricks v1.13.1 available (SDK cap raised); databricks-sdk v0.171.0 available
+
+**dlt** — **1.32.0** (2026-10-29) unchanged and adopted. → [dlt.md](dlt.md)
+
+**dbt** — **dbt-databricks v1.13.1** (2026-11-19) is available; the repo is adopted on **1.13.0**.
+It raises the SDK cap to `<0.158.0` and adds `use_materialization_v2` plus `dbt clone` and
+tag-handling fixes. → [dbt.md](dbt.md)
+
+**Databricks** — databricks-sdk **v0.168.0–v0.171.0** available (latest 2026-11-25). The repo stays
+on SDK **0.117.0** (adopted, cap `<0.118.0` under dbt-databricks 1.13.0); adopting 1.13.1 would
+only admit SDK below 0.158.0, so v0.171.0 stays out of reach. → [databricks.md](databricks.md)
+
+**Repo follow-through** — no example changes warranted; adopting 1.13.1 is a separate, validated
+change. No new proposals.
+
+---
+
+---
+
 ## 2026-11-16 — databricks-sdk v0.165.0–v0.167.0 new; dlt and dbt unchanged
 
 **dlt** — **1.32.0** (2026-10-29) unchanged. No new release; no example updates needed.

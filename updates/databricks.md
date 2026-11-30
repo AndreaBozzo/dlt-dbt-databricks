@@ -4,6 +4,25 @@ Newest on top. Each entry dated + sourced.
 
 ---
 
+## 2026-11-30 — databricks-sdk v0.168.0–v0.171.0 available; no repo change
+
+- **v0.168.0** (2026-11-18): twelve parser methods on `w.lakewatch`; breaking: `migration_type_online`
+  removed from `postgres.MigrationType`.
+- **v0.169.0** (2026-11-19): `w.software_artifacts` delete methods; breaking: `best_effort` removed
+  from `AiRuntimeTaskPriorityClass`.
+- **v0.170.0** (2026-11-23): compute policy methods on `w.serverless_compute_service`;
+  `w.data_classification.rescan_catalog()`; breaking: `schedule` optional on `lakewatch.Rule`.
+- **v0.171.0** (2026-11-25): `genieagents` fields and `w.genie_migrate` service; breaking removals
+  on `GenieAgentDefinition`, `GenieAgentInstructions` and `MaterializationSet`.
+- The repo is adopted on SDK **0.117.0** via dbt-databricks 1.13.0 (cap `<0.118.0`). The available
+  dbt-databricks 1.13.1 raises the cap to `<0.158.0`, so even after adopting it, 0.168.0+ stay out of reach.
+
+Sources:
+- https://github.com/databricks/databricks-sdk-py/releases
+- https://github.com/databricks/dbt-databricks/releases/tag/v1.13.1
+
+---
+
 ## 2026-11-16 — databricks-sdk v0.165.0 + v0.166.0 + v0.167.0 new; no repo change
 
 - **databricks-sdk v0.165.0** shipped **2026-11-11**:
