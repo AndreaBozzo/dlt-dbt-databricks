@@ -4,6 +4,26 @@ Newest on top. Each entry dated + sourced.
 
 ---
 
+## 2026-11-30 — dbt-databricks v1.13.1 available; raises SDK cap to <0.158.0
+
+- **dbt-databricks v1.13.1** released **2026-11-19**. It is available, not adopted: the repo
+  holds **1.13.0** (see [adoption.toml](adoption.toml)).
+- **SDK cap raised:** `databricks-sdk` upper bound moves from `<0.118.0` to `<0.158.0`. Only a
+  later adoption of 1.13.1 would let the repo move past SDK **0.117.0**, and only below 0.158.0.
+- **New:** `use_materialization_v2` model config (table/incremental); views ignore it.
+- **Fixes:** `dbt clone` for Unity Catalog tables with row filters/column masks, and for views
+  whose enforced contract changed; tags unset before dropping a removed tagged column;
+  materialized-view recreation with Compatibility Mode location; faster wide-seed loads;
+  `dbt docs generate` RuntimeWarning removed.
+- **Under the hood:** allows dbt-core 1.12.7, databricks-sql-connector 4.9.x, packaging 26.x.
+- No example change: the marts use `data_tests` only, so no contract-related fix applies.
+
+Sources:
+- https://github.com/databricks/dbt-databricks/releases/tag/v1.13.1
+- https://github.com/databricks/dbt-databricks/releases
+
+---
+
 ## 2026-10-31: repo adopts dbt-databricks 1.13.0
 
 - Updated the lockfile and project/Asset Bundle floor to 1.13.0. dbt-core remains 1.12.0,
