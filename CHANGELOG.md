@@ -4,6 +4,8 @@ All notable changes to this project will be documented here.
 
 ## Unreleased
 
+- Fixed the incremental post engagement mart so comment-only changes update counts on the next
+  run, including for previously built marts.
 - Upgraded the locked stack to dlt 1.33.0, dbt-databricks 1.13.1 and SDK 0.157.0.
   Raised the dlt and dbt adapter floors in the project and bundle.
 - Made the DuckDB end-to-end example run against a local REST fixture by default, with

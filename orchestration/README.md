@@ -49,8 +49,9 @@ User manifest generation, Databricks CLI availability, and bundle host/auth conf
 
 Both quality gates and `dbt source freshness --select source:raw` read the latest
 `committed_at` for `rest_api` from `raw.ingestion_audit`. Posts and comments share a
-timestamp because they land in the same ingestion run. Row-level `_dlt_load_id` still
-tracks row changes for the incremental mart.
+timestamp because they land in the same ingestion run. The engagement mart compares each post's
+`_dlt_load_id` and current comment counts against its stored row, so comment-only changes also
+trigger a merge.
 
 The dlt route records the destination's completion time for a successful package containing
 a REST data job. A no-op with no source data job leaves freshness unchanged. An explicitly

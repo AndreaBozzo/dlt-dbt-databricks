@@ -26,6 +26,9 @@ snapshots/ snap_customers.sql          # SCD2 example (disabled until raw.custom
 
 Materializations (set in `dbt_project.yml`): staging/intermediate = `view`, marts = `table`;
 `mart_post_engagement` overrides to `incremental` + `merge`.
+Each run recomputes comment aggregates and compares them and post load IDs with the existing mart,
+then merges new or changed rows. This catches comment updates that arrive independently of posts and
+repairs stale counts in an existing mart on its next incremental run.
 
 ## Run
 
