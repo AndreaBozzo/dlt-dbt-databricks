@@ -1,0 +1,9 @@
+name: stack_2027
+version: '0.1.0'
+config-version: 2
+profile: stack_2027
+model-paths: [models]
+test-paths: [tests]
+models:
+  stack_2027:
+    +materialized: table

@@ -1,0 +1,8 @@
+stack_2027:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('STACK_2027_DB') }}"
+      schema: candidate
+      threads: 1
