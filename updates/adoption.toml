@@ -15,55 +15,51 @@
 name = "dlt"
 
 [dependency.observed]
-version = "1.32.0"
-released = "2026-10-29"                  # upstream release date
-seen = "2026-10-30"                      # first radar entry that recorded it
-source = "https://github.com/dlt-hub/dlt/releases/tag/1.32.0"
+version = "1.33.0"
+released = "2026-12-02"
+seen = "2026-12-07"
+source = "https://github.com/dlt-hub/dlt/releases/tag/1.33.0"
 
 [dependency.adopted]
-version = "1.32.0"                       # must equal the uv.lock version
-date = "2026-10-31"
-change = "https://github.com/AndreaBozzo/dlt-dbt-databricks/pull/63"
-validation = [
-  "https://github.com/AndreaBozzo/dlt-dbt-databricks/pull/63",
-  "https://github.com/AndreaBozzo/dlt-dbt-databricks/actions/runs/41229523989",
-]
+version = "1.33.0"
+date = "2026-12-07"
+change = "https://github.com/AndreaBozzo/dlt-dbt-databricks/compare/main...maintenance/refresh-example-stack-dec-2026"
+validation = []
+validation_note = "Local pytest and DuckDB end-to-end runs passed. Databricks destination execution is pending."
 
 [[dependency]]
 name = "dbt-databricks"
 
 [dependency.observed]
-version = "1.13.0"
-released = "2026-10-29"
-seen = "2026-10-30"
-source = "https://github.com/databricks/dbt-databricks/releases/tag/v1.13.0"
+version = "1.13.1"
+released = "2026-11-19"
+seen = "2026-11-23"
+source = "https://github.com/databricks/dbt-databricks/releases/tag/v1.13.1"
 
 [dependency.adopted]
-version = "1.13.0"
-date = "2026-10-31"
-change = "https://github.com/AndreaBozzo/dlt-dbt-databricks/pull/63"
-validation = [
-  "https://github.com/AndreaBozzo/dlt-dbt-databricks/pull/63",
-  "https://github.com/AndreaBozzo/dlt-dbt-databricks/actions/runs/41229523989",
-]
+version = "1.13.1"
+date = "2026-12-07"
+change = "https://github.com/AndreaBozzo/dlt-dbt-databricks/compare/main...maintenance/refresh-example-stack-dec-2026"
+validation = []
+validation_note = "Local Databricks-target dbt parse passed. Warehouse authentication and DDL are pending."
 
 [[dependency]]
 name = "databricks-sdk"
 
 [dependency.observed]
-version = "0.167.0"
-released = "2026-11-16"
-seen = "2026-11-16"
-source = "https://github.com/databricks/databricks-sdk-py/releases/tag/v0.167.0"
+version = "0.173.0"
+released = "2026-12-07"
+seen = "2026-12-07"
+source = "https://github.com/databricks/databricks-sdk-py/releases/tag/v0.173.0"
 
 [dependency.adopted]
-version = "0.117.0"
-date = "2026-08-26"
-change = "https://github.com/AndreaBozzo/dlt-dbt-databricks/commit/b361a3e088cd3aa8cb74d3b76f18b9e18feddf9e"
+version = "0.157.0"
+date = "2026-12-07"
+change = "https://github.com/AndreaBozzo/dlt-dbt-databricks/compare/main...maintenance/refresh-example-stack-dec-2026"
 validation = []
-validation_note = "The stack refresh commit has no pull request and no retained CI run."
+validation_note = "The SDK resolves and imports with the adapter. Workspace API calls are pending."
 # Required while observed is newer than adopted.
-adoption_note = "Held by the adapter: dbt-databricks 1.13.0 requires databricks-sdk<0.118.0."
+adoption_note = "dbt-databricks 1.13.1 requires databricks-sdk<0.158.0."
 
 [[claim]]
 id = "certifi-floor-from-dbt-databricks-1.12.8"

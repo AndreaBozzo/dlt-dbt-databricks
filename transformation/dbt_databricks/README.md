@@ -30,8 +30,9 @@ Materializations (set in `dbt_project.yml`): staging/intermediate = `view`, mart
 ## Run
 
 ```bash
-make dbt-deps     # install dbt_utils + dbt_expectations (once)
+make dbt-deps     # install the dbt packages in package-lock.yml
 make dbt-parse    # validate without touching the warehouse
+make dbt-debug    # check connectivity and authenticate
 make dbt-build    # run + test all models
 make dbt-test     # tests only
 ```
@@ -46,13 +47,26 @@ uv run dbt build \
 
 ## Config
 
-`profiles.yml` (copy from `.example`) reads everything from env vars in the repo-root `.env`:
-`DATABRICKS_HOST/HTTP_PATH/TOKEN/CATALOG/SCHEMA` and `DLT_DATASET_NAME` (the raw source schema).
-For production auth use OAuth M2M — see [../../docs/setup-databricks.md](../../docs/setup-databricks.md).
+`profiles.yml` (copy from `.example`) reads the exported `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH`,
+`DATABRICKS_CATALOG` and `DATABRICKS_SCHEMA` variables. The `dev` target uses browser OAuth.
+The raw source schema comes from `DLT_DATASET_NAME`. See the
+[setup guide](../../docs/setup-databricks.md) for exporting `.env` and configuring M2M.
 
-## dbt Fusion (2026)
+## Databricks adapter behavior
 
-`dbt-databricks` works with the new Rust **Fusion** engine (Databricks support in beta). To try it,
-provision the project on a Fusion release track in dbt Cloud, or install the Fusion CLI — see
-[../../updates/dbt.md](../../updates/dbt.md). This project's models are standard SQL and parse under
-both engines.
+Adapter 1.13.1 supports a model-level `use_materialization_v2` setting on table and incremental
+models. The regular builds use the adapter's default. To compare creation and replacement behavior,
+use a disposable Databricks schema and run an ordinary build, followed by a selected full refresh:
+
+```bash
+uv run dbt build --project-dir transformation/dbt_databricks \
+  --profiles-dir transformation/dbt_databricks --select mart_post_engagement
+uv run dbt build --project-dir transformation/dbt_databricks \
+  --profiles-dir transformation/dbt_databricks --select mart_post_engagement --full-refresh
+```
+
+Compare the generated DDL in the dbt logs, then repeat with the model config set to the other
+materialization path. This comparison requires a Databricks SQL warehouse.
+
+The repo's `uv` environment and CI exercise Python dbt Core. See the upstream
+[Fusion documentation](https://docs.getdbt.com/docs/fusion/about-fusion) for its compatibility and setup.

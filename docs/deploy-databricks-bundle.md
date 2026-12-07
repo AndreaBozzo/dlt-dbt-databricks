@@ -1,7 +1,8 @@
-# Deploy with Databricks Asset Bundles
+# Deploy with Databricks Declarative Automation Bundles
 
-This guide packages the repo's dlt -> dbt flow as a Databricks Job using
-[`databricks.yml`](../databricks.yml). Use it after local setup and `make doctor` are clean.
+This guide packages the repo's dlt → dbt flow as a Databricks Job using
+[`databricks.yml`](../databricks.yml). Databricks now calls these
+[Declarative Automation Bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/faqs).
 
 ## 1. Authenticate the Databricks CLI
 
@@ -25,8 +26,9 @@ The bundle needs:
 | `catalog` | `DATABRICKS_CATALOG`, default `workspace` | Unity Catalog catalog |
 | `schema` | `DATABRICKS_SCHEMA`, default `analytics` | dbt output schema |
 
-`orchestration/doctor.py` derives `warehouse_id` from an HTTP path like
-`/sql/1.0/warehouses/abcd1234efgh5678`, so you usually do not need to duplicate it.
+`make doctor-online` derives `warehouse_id` from an HTTP path like
+`/sql/1.0/warehouses/abcd1234efgh5678` and passes the variables to validation. For direct CLI calls,
+pass them via `--var` as shown below or export the corresponding `BUNDLE_VAR_*` values.
 
 ## 3. Validate
 
@@ -68,10 +70,11 @@ Run the job:
 databricks bundle run dlt_dbt_pipeline -t dev
 ```
 
-The job has two tasks:
+The job has three tasks:
 
-1. `dlt_ingest` runs `ingestion/pipelines/rest_api_to_databricks.py`.
+1. `dlt_ingest` runs the REST ingestion example and lands the tables via Spark on serverless.
 2. `dbt_build` runs `dbt deps` and `dbt build` after ingestion succeeds.
+3. `quality_gate` evaluates the completed run and fails the job on a `block` decision.
 
 Inspect runs in Databricks Jobs / Lakeflow Jobs. The job name is
 `dlt-dbt-databricks [dev]` for the dev target.

@@ -30,7 +30,7 @@ jobs:
         run: uv python install 3.12
 
       - name: Install dependencies
-        run: uv sync --extra postgres --extra duckdb
+        run: uv sync --locked --extra postgres --extra duckdb
 
       - name: Ruff lint
         run: uv run ruff check .
@@ -40,6 +40,9 @@ jobs:
 
       - name: Unit tests
         run: uv run pytest
+
+      - name: Verify radar adoption record
+        run: make radar-check
 
       - name: dbt deps + parse
         working-directory: transformation/dbt_databricks
@@ -68,7 +71,7 @@ jobs:
         run: uv python install 3.12
 
       - name: Install dependencies
-        run: uv sync --extra duckdb
+        run: uv sync --locked --extra duckdb
 
       - name: dbt deps + profiles
         working-directory: transformation/dbt_databricks

@@ -4,8 +4,8 @@ How the dlt ingestion and dbt transformation steps are run together.
 
 ## Local: `run_e2e.py`
 
-[`run_e2e.py`](run_e2e.py) runs the REST API dlt pipeline, then `dbt build`, in a single process —
-enough to demo and test the full handoff locally.
+[`run_e2e.py`](run_e2e.py) runs the REST API dlt pipeline, then checks source freshness and runs
+`dbt build` on the Databricks warehouse.
 
 ```bash
 make e2e        # or: uv run python orchestration/run_e2e.py
@@ -13,9 +13,10 @@ make e2e        # or: uv run python orchestration/run_e2e.py
 
 ## Warehouse-free lane: `run_e2e.py --lane duckdb`
 
-The same pipelines and models, no workspace: dlt loads into a local DuckDB file
-(`DLT_DESTINATION=duckdb`), dbt builds with its `duckdb` profile target against that file (the
-`samples.healthverity` source resolves to a checked-in sample CSV via dbt-duckdb's
+The DuckDB lane serves a small JSONPlaceholder-shaped fixture over loopback HTTP. dlt follows the
+same parent/child endpoints as the workspace example, loads REST data, and runs its incremental
+merge and complete-snapshot CDC examples. dbt builds with its `duckdb` target against the same
+file (the `samples.healthverity` source resolves to a checked-in sample CSV via dbt-duckdb's
 `external_location`), then [`collect_gate_metrics.py`](collect_gate_metrics.py) queries the built
 marts and the [agentic quality gate](agentic_quality_gate.py) evaluates the **real**
 `run_results.json` + metrics, failing the run on a `block` decision (`--fail-on-block`).
@@ -24,8 +25,18 @@ marts and the [agentic quality gate](agentic_quality_gate.py) evaluates the **re
 make e2e-duckdb   # or: uv run python orchestration/run_e2e.py --lane duckdb
 ```
 
-This is what the `e2e-duckdb` CI job runs on every PR, so every example is *executed* — not just
-parsed — before merge. The gate packet lands in `local/gate_packet.md` (uploaded as a CI artifact).
+Once dependencies are installed, this is the offline run that CI executes on every PR. In a fresh
+`local/dlt_dbt_fixture.duckdb`, `analytics.mart_post_engagement` contains two posts with comment
+counts of 1 and 0. The gate packet lands in `local/gate_packet.md` and is uploaded by CI.
+
+To load the live public API into the default `local/dlt_dbt.duckdb`:
+
+```bash
+uv run python orchestration/run_e2e.py --lane duckdb --live-rest
+```
+
+Set `DUCKDB_PATH` before either run to use a different file. Give fixture and live runs separate
+files so their sample rows stay isolated.
 
 It runs dbt through the same Python environment that launched the script, so `uv run python
 orchestration/run_e2e.py` uses the repo-managed dbt install and the same env/credentials used

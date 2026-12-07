@@ -9,11 +9,10 @@ log_level = "INFO"
 # Default table format. The advanced/iceberg_table_format.py example overrides this to "iceberg".
 # table_format = "delta"
 # Credential fields cannot live in config.toml under dlt 1.30's secret-value validation. The
-# shared _common.py bootstrap defaults catalog=workspace and session_timezone=UTC; override either
-# through .env or put credentials in secrets.toml.
+# shared _common.py bootstrap defaults catalog=workspace. Timestamps in examples are UTC-aware;
+# leave session_timezone unset for serverless SQL warehouses.
 
-# Optional: staging via a Unity Catalog Volume for bulk/file loads (see docs/setup-databricks.md).
-# [destination.databricks]
+# Optional: use a custom Unity Catalog staging volume (see docs/setup-databricks.md).
 # staging_volume_name = "main.raw.dlt_staging"
 
 # Optional: required by advanced/zerobus_append.py. Environment variables are preferable when

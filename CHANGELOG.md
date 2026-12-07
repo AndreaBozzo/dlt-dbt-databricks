@@ -4,6 +4,11 @@ All notable changes to this project will be documented here.
 
 ## Unreleased
 
+- Upgraded the locked stack to dlt 1.33.0, dbt-databricks 1.13.1 and SDK 0.157.0.
+  Raised the dlt and dbt adapter floors in the project and bundle.
+- Made the DuckDB end-to-end example run against a local REST fixture by default, with
+  `--live-rest` available for JSONPlaceholder. CI verifies the lock and adoption record.
+- Fixed the dbt Make targets and refreshed the OAuth, profile and bundle setup guides.
 - Added a radar evidence record (`updates/adoption.toml`) that keeps the newest observed upstream
   release apart from the adopted, validated version, and `make radar-check`, which compares it with
   `uv.lock`, the declared floors and the effective dbt materializations. The daily refresh runs it

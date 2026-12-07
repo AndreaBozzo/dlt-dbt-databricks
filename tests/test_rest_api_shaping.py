@@ -46,7 +46,7 @@ def test_spark_audits_only_after_both_tables_commit(monkeypatch, fail_second_wri
     spark = Mock()
     session = SimpleNamespace(builder=SimpleNamespace(getOrCreate=lambda: spark))
     monkeypatch.setitem(sys.modules, "pyspark.sql", SimpleNamespace(SparkSession=session))
-    monkeypatch.setattr("rest_api_to_databricks.fetch_json", lambda _: [])
+    monkeypatch.setattr("rest_api_to_databricks.fetch_json", lambda path, base_url: [])
     writer = spark.createDataFrame.return_value.write.format.return_value
     writer = writer.mode.return_value.option.return_value
     if fail_second_write:
