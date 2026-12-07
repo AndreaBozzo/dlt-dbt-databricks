@@ -6,6 +6,24 @@ and checked with `make radar-check`; see [README.md](README.md#available-versus-
 
 ---
 
+## 2026-12-07 — dlt 1.33.0 and dbt-databricks 1.13.1 available; databricks-sdk 0.172.0
+
+**dlt** — **1.33.0** (2026-12-02) is available; repo is on 1.32.0. Transactional follow-up SQL jobs
+by default; breaking nested-table write-disposition check. → [dlt.md](dlt.md)
+
+**dbt** — **dbt-databricks v1.13.1** (2026-11-19) is available; repo is on 1.13.0. It raises the
+SDK cap to `<0.158.0`. → [dbt.md](dbt.md)
+
+**Databricks** — databricks-sdk **v0.172.0** (2026-12-03) is available. Repo stays on **0.117.0**
+(adopted adapter 1.13.0 caps `<0.118.0`; even 1.13.1's `<0.158.0` excludes 0.172.0).
+→ [databricks.md](databricks.md)
+
+**Repo follow-through** — no example changes. Adopting dlt 1.33.0 or dbt-databricks 1.13.1 is a
+separate validated change. Proposal: when adopting dlt 1.33.0, re-run `cdc_merge.py` on Databricks
+to check the transactional SQL job default. Zerobus example unchanged.
+
+---
+
 ## 2026-11-16 — databricks-sdk v0.165.0–v0.167.0 new; dlt and dbt unchanged
 
 **dlt** — **1.32.0** (2026-10-29) unchanged. No new release; no example updates needed.

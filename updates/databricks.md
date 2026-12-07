@@ -4,6 +4,23 @@ Newest on top. Each entry dated + sourced.
 
 ---
 
+## 2026-12-07 — databricks-sdk v0.168.0–v0.172.0 available; no repo change
+
+- Newest release **v0.172.0** (**2026-12-03**): workspace ID read from `?w=`/`?o=` in the host URL,
+  `Config.host` keeps only scheme and host, `get_workspace_id()` no longer raises on non-numeric
+  IDs, new bundle deployment methods; breaking field/enum removals in `geniemigrate` and `ml`.
+- **v0.171.0** (2026-11-25): new `geniemigrate` package / `w.genie_migrate`; breaking Genie removals.
+- **v0.170.0** (2026-11-23): serverless compute policy CRUD, `rescan_catalog()`.
+- v0.168.0/v0.169.0 were not individually reviewed.
+- The repo stays on SDK 0.117.0 (adopted dbt-databricks 1.13.0 requires `<0.118.0`). dbt-databricks
+  1.13.1 raises its cap to `<0.158.0`, still below these releases.
+- Not checked: docs.databricks.com release notes (host blocked in this session).
+
+Sources:
+- https://github.com/databricks/databricks-sdk-py/releases
+
+---
+
 ## 2026-11-16 — databricks-sdk v0.165.0 + v0.166.0 + v0.167.0 new; no repo change
 
 - **databricks-sdk v0.165.0** shipped **2026-11-11**:

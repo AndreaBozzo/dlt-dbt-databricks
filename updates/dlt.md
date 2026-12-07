@@ -4,6 +4,23 @@ Newest on top. Each entry dated + sourced.
 
 ---
 
+## 2026-12-07 — dlt 1.33.0 available; not adopted
+
+- **dlt 1.33.0** is available (released **2026-12-02**). The repo remains on 1.32.0.
+- Follow-up SQL jobs (merge, `scd2`, `upsert`, replace from staging) now run in a transaction on
+  several destinations; `use_transactions_for_sql_jobs=False` turns this off.
+- **Breaking:** a nested table whose write disposition differs from its root now raises
+  `SchemaCorruptedException`.
+- `dlt init --update` / `dlthub pipeline update` refresh verified sources with a three-way merge.
+- `duckdb` and `ducklake` extras accept DuckDB 2; new ServiceNow and SharePoint verified sources;
+  typed Kafka messages via Schema Registry.
+- Repo impact: not assessed on Databricks; adoption needs its own validation.
+
+Sources:
+- https://github.com/dlt-hub/dlt/releases
+
+---
+
 ## 2026-10-31: repo adopts 1.32.0 and implements the snapshot CDC proposal
 
 - Raised the project and Asset Bundle floors to dlt 1.32.0 and updated the lockfile.

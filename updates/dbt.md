@@ -4,6 +4,23 @@ Newest on top. Each entry dated + sourced.
 
 ---
 
+## 2026-12-07 — dbt-databricks 1.13.1 available; not adopted
+
+- **dbt-databricks v1.13.1** is available (released **2026-11-19**). The repo remains on 1.13.0.
+- New `use_materialization_v2` model config selects atomic `CREATE OR REPLACE TABLE AS SELECT`
+  or create-then-insert for table/incremental models.
+- Fixes: `dbt clone` for tables, materialized views and views with row filters/masks; tags unset
+  on removed columns; faster wide-seed loading; credential-like keys hidden in `dbt debug`.
+- Dependencies: allows dbt-core up to 1.12.7 and databricks-sql-connector 4.9.x. The
+  **databricks-sdk cap is raised to `<0.158.0`** (from `<0.118.0`). Newest SDK (0.172.0) is still
+  above that cap.
+
+Sources:
+- https://github.com/databricks/dbt-databricks/releases
+- https://raw.githubusercontent.com/databricks/dbt-databricks/v1.13.1/pyproject.toml
+
+---
+
 ## 2026-10-31: repo adopts dbt-databricks 1.13.0
 
 - Updated the lockfile and project/Asset Bundle floor to 1.13.0. dbt-core remains 1.12.0,
