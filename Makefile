@@ -4,23 +4,23 @@
 
 DBT_DIR := transformation/dbt_databricks
 # dbt looks for profiles.yml in --profiles-dir; we keep it next to the project.
-# auth_type: oauth in profiles.yml reads ~/.databrickscfg (CLI login) — no env-file needed for dbt.
-DBT := uv run dbt --project-dir $(DBT_DIR) --profiles-dir $(DBT_DIR)
+DBT := uv run dbt
+DBT_DIR_ARGS := --project-dir $(DBT_DIR) --profiles-dir $(DBT_DIR)
 
 .DEFAULT_GOAL := help
 
 .PHONY: help setup doctor doctor-online lint fmt \
         agent-gate radar-check \
         dlt-rest dlt-sql dlt-merge dlt-cdc dlt-iceberg dlt-contracts dlt-zerobus \
-        dbt-deps dbt-parse dbt-build dbt-test e2e e2e-duckdb
+        dbt-deps dbt-parse dbt-debug dbt-build dbt-test e2e e2e-duckdb
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
 	  | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-setup: ## Create the venv and install all deps (incl. dev group)
-	uv sync
-	$(DBT) deps
+setup: ## Install the locked Python and dbt dependencies
+	uv sync --locked
+	$(DBT) deps $(DBT_DIR_ARGS)
 
 doctor: ## Check local readiness for dlt, dbt, Databricks CLI, and bundle config
 	uv run python orchestration/doctor.py
@@ -59,13 +59,15 @@ dlt-zerobus: ## Append events with Databricks Zerobus (workspace + service princ
 
 # --- dbt transformation ---
 dbt-deps: ## Install dbt packages
-	$(DBT) deps
+	$(DBT) deps $(DBT_DIR_ARGS)
 dbt-parse: ## Parse the dbt project (no warehouse writes)
-	$(DBT) parse
+	$(DBT) parse $(DBT_DIR_ARGS)
+dbt-debug: ## Check dbt warehouse connectivity
+	$(DBT) debug $(DBT_DIR_ARGS)
 dbt-build: ## Run + test all dbt models
-	$(DBT) build
+	$(DBT) build $(DBT_DIR_ARGS)
 dbt-test: ## Run dbt tests only
-	$(DBT) test
+	$(DBT) test $(DBT_DIR_ARGS)
 
 # --- end to end ---
 e2e: ## Run dlt ingestion then dbt build in one process (Databricks)

@@ -20,7 +20,11 @@ import os
 import shutil
 import subprocess
 import sys
+from contextlib import nullcontext
 from pathlib import Path
+
+from dotenv import load_dotenv
+from rest_fixture import serve_rest_fixture
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DBT_DIR = REPO_ROOT / "transformation" / "dbt_databricks"
@@ -38,16 +42,19 @@ def run_step(title: str, command: list[str], env: dict[str, str] | None = None) 
     subprocess.run(command, check=True, cwd=REPO_ROOT, env=env)
 
 
-def run_dlt(lane: str, env: dict[str, str]) -> None:
+def run_dlt(lane: str, env: dict[str, str], base_url: str | None = None) -> None:
     """Load REST tables; also exercise incremental merge and snapshot CDC on DuckDB."""
     scripts = ["pipelines/rest_api_to_databricks.py"]
     if lane == "duckdb":
         scripts.append("advanced/merge_incremental.py")
         scripts.append("advanced/cdc_merge.py")
     for index, script in enumerate(scripts, start=1):
+        command = [sys.executable, str(REPO_ROOT / "ingestion" / script)]
+        if index == 1 and base_url:
+            command.extend(["--base-url", base_url])
         run_step(
             f"[dlt {index}/{len(scripts)}] {Path(script).name}",
-            [sys.executable, str(REPO_ROOT / "ingestion" / script)],
+            command,
             env=env,
         )
 
@@ -113,13 +120,24 @@ def main() -> None:
         default="databricks",
         help="Warehouse lane: Unity Catalog (default) or the local/CI DuckDB file.",
     )
+    parser.add_argument(
+        "--live-rest",
+        action="store_true",
+        help="Use the public JSONPlaceholder API in the DuckDB lane.",
+    )
     args = parser.parse_args()
 
+    load_dotenv(REPO_ROOT / ".env")
     env = dict(os.environ)
     if args.lane == "duckdb":
         env["DLT_DESTINATION"] = "duckdb"
 
-    run_dlt(args.lane, env)
+    use_fixture = args.lane == "duckdb" and not args.live_rest
+    if use_fixture:
+        env.setdefault("DUCKDB_PATH", "local/dlt_dbt_fixture.duckdb")
+
+    with serve_rest_fixture() if use_fixture else nullcontext() as base_url:
+        run_dlt(args.lane, env, base_url)
     run_dbt(args.lane, env)
     if args.lane == "duckdb":
         run_gate(env)

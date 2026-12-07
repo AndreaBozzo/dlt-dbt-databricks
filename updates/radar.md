@@ -6,6 +6,31 @@ and checked with `make radar-check`; see [README.md](README.md#available-versus-
 
 ---
 
+## 2026-12-07 — dlt 1.33.0 and dbt-databricks 1.13.1 adopted
+
+- **dlt 1.33.0** runs merge follow-up SQL transactionally on DuckDB. Databricks is outside
+  the destinations listed for that change. The release rejects mismatched root and nested
+  write dispositions in cases that previously risked losing data. The REST example's posts and
+  comments are separate resources with the same merge disposition. The DuckDB run covers full
+  snapshot CDC, including deletes, alongside the REST parent/child path.
+- **dbt-databricks 1.13.1** allows `use_materialization_v2` on individual table and incremental
+  models and raises the SDK limit to `<0.158.0`. The two claims marts and post engagement mart are
+  candidates for a live first-build and replacement check in a disposable schema.
+- **Databricks SDK 0.173.0** is available. The lock resolves to **0.157.0**, the highest version
+  allowed by the adapter. The deployment guide uses Databricks' current name, Declarative Automation
+  Bundles. Databricks-target dbt parse works offline. Workspace authentication, bundle validation
+  and deployment, Volume staging, and Zerobus still require a live workspace check on this stack.
+- **Repo usage.** The DuckDB example now starts a loopback REST fixture and still exercises
+  ingestion audit freshness, dbt models and the quality gate. `--live-rest` uses JSONPlaceholder.
+
+Sources:
+- https://github.com/dlt-hub/dlt/releases/tag/1.33.0
+- https://github.com/databricks/dbt-databricks/releases/tag/v1.13.1
+- https://github.com/databricks/databricks-sdk-py/releases/tag/v0.173.0
+- https://docs.databricks.com/aws/en/dev-tools/bundles/faqs
+
+---
+
 ## 2026-11-16 — databricks-sdk v0.165.0–v0.167.0 new; dlt and dbt unchanged
 
 **dlt** — **1.32.0** (2026-10-29) unchanged. No new release; no example updates needed.

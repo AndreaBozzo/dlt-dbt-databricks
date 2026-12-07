@@ -1,7 +1,7 @@
 """Tests for check_radar.py: the radar record is checked against the lockfile and dbt config.
 
-Each failing case edits a copy of the real repository files, so the tests exercise the same
-parsers that the committed record goes through.
+The committed record and dbt claims exercise the real repository files. Dependency validation
+cases use a fixed release record so a radar refresh or a bump cannot invalidate their setup.
 """
 
 import shutil
@@ -11,7 +11,9 @@ import pytest
 from check_radar import (
     ROOT,
     Materialization,
+    check_dependency,
     check_record,
+    declared_floors,
     effective_materializations,
     main,
     parse_requirement,
@@ -51,9 +53,7 @@ def problems(repo: Path) -> list[str]:
 def test_committed_record_passes():
     errors, lines = check_record(ROOT)
     assert errors == []
-    assert any(
-        line.startswith("dbt-databricks: available 1.13.0, adopted 1.13.0") for line in lines
-    )
+    assert any(line.startswith("dbt-databricks: available ") for line in lines)
 
 
 def test_floor_met_claim_fails_when_the_lock_is_below_the_floor(repo):
@@ -77,62 +77,69 @@ def test_stale_not_met_claim_fails_once_the_lock_catches_up(repo):
     assert any("is not met but uv.lock holds" in e for e in problems(repo))
 
 
-def test_adopted_version_must_equal_the_lock(repo):
-    edit(
-        repo / "updates/adoption.toml",
-        '[dependency.adopted]\nversion = "1.32.0"',
-        '[dependency.adopted]\nversion = "1.31.0"',
-    )
-    found = problems(repo)
-    assert any("adopted.version 1.31.0 but uv.lock holds 1.32.0" in e for e in found)
+@pytest.fixture
+def dependency():
+    return {
+        "name": "dlt",
+        "observed": {
+            "version": "1.2.0",
+            "released": "2026-01-01",
+            "seen": "2026-01-02",
+            "source": "https://example.test/release",
+        },
+        "adopted": {
+            "version": "1.2.0",
+            "date": "2026-01-02",
+            "change": "https://example.test/change",
+            "validation": ["https://example.test/run"],
+        },
+    }
 
 
-def test_lock_below_a_declared_floor_fails(repo):
-    edit(repo / "pyproject.toml", '"dbt-databricks>=1.13.0,<2"', '"dbt-databricks>=1.14.0,<2"')
+def test_adopted_version_must_equal_the_lock(dependency):
+    dependency["adopted"]["version"] = "1.1.0"
+    errors, _ = check_dependency(dependency, {"dlt": ["1.2.0"]}, {})
+    assert any("adopted.version 1.1.0 but uv.lock holds 1.2.0" in e for e in errors)
+
+
+@pytest.mark.parametrize(
+    ("name", "requirement", "path"),
+    [
+        ("dbt-databricks", "dbt-databricks", "pyproject.toml"),
+        ("dlt", "dlt[databricks]", "databricks.yml"),
+    ],
+)
+def test_lock_below_a_declared_floor_fails(repo, name, requirement, path):
+    floor = next(version for version, source in declared_floors(repo)[name] if source == path)
+    edit(repo / path, f'"{requirement}>={floor},<2"', f'"{requirement}>=999.0.0,<2"')
     assert any(
-        "pyproject.toml declares >=1.14.0 but uv.lock holds 1.13.0" in e for e in problems(repo)
+        f"dependency {name}: {path} declares >=999.0.0 but uv.lock holds" in e
+        for e in problems(repo)
     )
 
 
-def test_bundle_floor_is_read_too(repo):
-    edit(repo / "databricks.yml", '"dlt[databricks]>=1.32.0,<2"', '"dlt[databricks]>=1.33.0,<2"')
-    assert any(
-        "databricks.yml declares >=1.33.0 but uv.lock holds 1.32.0" in e for e in problems(repo)
-    )
+def test_newer_release_needs_a_reason_for_not_adopting(dependency):
+    dependency["observed"]["version"] = "1.3.0"
+    errors, _ = check_dependency(dependency, {"dlt": ["1.2.0"]}, {})
+    assert any("1.3.0 is available but 1.2.0 is adopted" in e for e in errors)
 
 
-def test_newer_release_needs_a_reason_for_not_adopting(repo):
-    edit(
-        repo / "updates/adoption.toml",
-        'version = "1.32.0"\nreleased',
-        'version = "1.33.0"\nreleased',
-    )
-    assert any("1.33.0 is available but 1.32.0 is adopted" in e for e in problems(repo))
+def test_observation_older_than_adoption_fails(dependency):
+    dependency["observed"]["version"] = "1.1.0"
+    errors, _ = check_dependency(dependency, {"dlt": ["1.2.0"]}, {})
+    assert any("observed.version 1.1.0 is older than adopted.version" in e for e in errors)
 
 
-def test_observation_older_than_adoption_fails(repo):
-    edit(repo / "updates/adoption.toml", 'version = "0.167.0"', 'version = "0.100.0"')
-    assert any(
-        "observed.version 0.100.0 is older than adopted.version" in e for e in problems(repo)
-    )
+def test_empty_validation_needs_a_note(dependency):
+    dependency["adopted"]["validation"] = []
+    errors, _ = check_dependency(dependency, {"dlt": ["1.2.0"]}, {})
+    assert any("adopted.validation is empty" in e for e in errors)
 
 
-def test_empty_validation_needs_a_note(repo):
-    edit(
-        repo / "updates/adoption.toml",
-        'validation_note = "The stack refresh commit has no pull request and no retained CI run."',
-        "",
-    )
-    assert any("adopted.validation is empty" in e for e in problems(repo))
-
-
-def test_adoption_must_link_the_change(repo):
-    edit(
-        repo / "updates/adoption.toml",
-        'change = "https://github.com/AndreaBozzo/dlt-dbt-databricks/commit/b361a3e088cd3aa8cb74d3b76f18b9e18feddf9e"',
-        'change = "b361a3e"',
-    )
-    assert any("adopted.change must be an https URL" in e for e in problems(repo))
+def test_adoption_must_link_the_change(dependency):
+    dependency["adopted"]["change"] = "b361a3e"
+    errors, _ = check_dependency(dependency, {"dlt": ["1.2.0"]}, {})
+    assert any("adopted.change must be an https URL" in e for e in errors)
 
 
 def test_wrong_materialization_claim_fails(repo):

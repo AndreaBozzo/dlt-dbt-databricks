@@ -16,18 +16,21 @@ SQL Warehouses → select your warehouse → **Connection details**:
 
 ## 2. Authentication
 
-### Local dev: Databricks CLI OAuth (recommended)
+### Local development
 
-One-time setup — no PAT, no secrets in files:
+The example's dbt target uses browser-based user OAuth. Run `make dbt-debug` after configuring the
+profile. The browser may prompt you to sign in or reauthenticate. The dlt SQL warehouse example uses
+a PAT or the service principal credentials below.
+
+For bundle commands, sign in through the Databricks CLI separately:
 
 ```bash
 databricks auth login --host https://YOUR_HOST.cloud.databricks.com
 # browser opens → login → done. Credentials saved to ~/.databrickscfg.
 ```
 
-- **dbt**: `auth_type: oauth` in `profiles.yml` reads `~/.databrickscfg` automatically.
-  Run `uv run dbt debug` — no env vars, no browser popup after first login.
-- **dlt**: still needs a PAT (see below). dlt doesn't yet read `~/.databrickscfg`.
+See the [dbt Databricks connection guide](https://docs.getdbt.com/docs/local/connect-data-platform/databricks-setup)
+and [dlt Databricks destination guide](https://dlthub.com/docs/dlt-ecosystem/destinations/databricks).
 
 ### dlt: Personal Access Token (PAT)
 User Settings → **Developer** → **Access tokens** → *Generate new token*. Put it in
@@ -39,8 +42,8 @@ Replace the PAT/U2M token with a service principal for any non-local workload:
 
 - **dlt**: set `client_id` / `client_secret` in `ingestion/.dlt/secrets.toml` (env vars:
   `DESTINATION__DATABRICKS__CREDENTIALS__CLIENT_ID` / `__CLIENT_SECRET`).
-- **dbt**: add `client_id:` / `client_secret:` env vars to `profiles.yml` prod target
-  (see the `prod:` block in `profiles.yml.example`).
+- **dbt**: enable the `prod` target in `profiles.yml`, export `DATABRICKS_CLIENT_ID` and
+  `DATABRICKS_CLIENT_SECRET`, and select it with `--target prod`.
 
 ## 3. Configure this repo
 
@@ -49,11 +52,15 @@ cp .env.example .env
 # fill: DATABRICKS_HOST, DATABRICKS_HTTP_PATH, DATABRICKS_TOKEN, DATABRICKS_CATALOG, DATABRICKS_SCHEMA
 
 cp transformation/dbt_databricks/profiles.yml.example transformation/dbt_databricks/profiles.yml
-# profiles.yml reads the same env vars, so usually no edits needed
+# Export the values for dbt CLI commands.
+set -a
+. ./.env
+set +a
 ```
 
-The Python scripts call `load_dotenv()`, so `.env` is picked up automatically under `uv run`.
-dlt also accepts the same values from `ingestion/.dlt/secrets.toml` (copy from the `.example`).
+The dlt scripts read `.env` via `load_dotenv()`, and also accept settings from
+`ingestion/.dlt/secrets.toml`. Standalone dbt commands read the exported variables through
+`profiles.yml`.
 
 dlt 1.30 treats its entire credentials section as secret-bearing, so these values belong in
 environment variables or `secrets.toml`, not `config.toml`. The examples leave
@@ -73,21 +80,24 @@ consistent across `.env` and `profiles.yml`.
 ## 4. Verify connectivity
 
 ```bash
-uv sync
+uv sync --locked
 uv run python -c "import dlt, dbt; print('imports ok')"
 make doctor           # offline readiness check for env, dbt parse, CLI, and bundle config
 make dbt-parse        # parses dbt project; needs profiles.yml but does not write tables
+make dbt-debug        # tests the dbt warehouse connection and may open a browser
 make dlt-rest         # first real write: loads a small REST API dataset into <catalog>.raw
 ```
 
 If `dlt-rest` succeeds you'll see the new tables under your catalog's `raw` schema in the
-Databricks **Catalog** explorer.
+Databricks **Catalog** explorer. If serverless Volume staging fails, see the
+[staging probe](serverless-volume-upload.md) or use the bundled Spark landing path documented in
+the [deployment guide](deploy-databricks-bundle.md).
 
-### Verify the Asset Bundle
+### Verify the Declarative Automation Bundle
 
-Asset Bundles read the workspace host from Databricks CLI auth, `DATABRICKS_HOST`, or an explicit
-profile. Do not put `${var.workspace_host}` in `workspace.host`; the CLI treats that field as
-authentication configuration and does not support variable interpolation there.
+The bundle reads the workspace host from Databricks CLI auth, `DATABRICKS_HOST`, or an explicit
+profile. The CLI treats `workspace.host` as authentication configuration and requires a literal
+value when set in YAML. The CLI host takes the `https://` prefix.
 
 ```bash
 export DATABRICKS_HOST=https://YOUR_HOST.cloud.databricks.com
@@ -99,8 +109,10 @@ For the full deploy path, see [deploy-databricks-bundle.md](deploy-databricks-bu
 ## 5. Staging for large/file loads (optional)
 
 For file or bulk loads dlt stages data before `COPY INTO`. On Databricks the simplest staging is a
-**Unity Catalog Volume**. Create one (`CREATE VOLUME <catalog>.<schema>.dlt_staging;`) and reference
-it from `ingestion/.dlt/config.toml`. The REST/SQL examples here are small enough to load directly.
+**Unity Catalog Volume**. With no explicit `staging_volume_name`, dlt uses
+`_dlt_staging_load_volume` in the destination dataset. To use a dedicated volume, create it
+(`CREATE VOLUME <catalog>.<schema>.dlt_staging;`) and set `staging_volume_name` to its three-part
+name in `ingestion/.dlt/config.toml`.
 
 For push-based append workloads, `ingestion/advanced/zerobus_append.py` demonstrates Databricks
 Zerobus instead of object staging. It needs a supported region plus OAuth service-principal

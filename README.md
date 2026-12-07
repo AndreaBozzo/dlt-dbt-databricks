@@ -10,7 +10,8 @@ plus an on-demand **update radar** that tracks new releases across all three too
 
 The examples include validation against a real Databricks workspace. The whole
 dlt → dbt → quality-gate flow **also runs warehouse-free** (same pipelines and models, against
-DuckDB) in CI on every PR: `make e2e-duckdb`. Individual guides record pending live checks.
+DuckDB and a local HTTP fixture) in CI on every PR: `make e2e-duckdb`. Individual guides record
+pending live checks.
 
 ![Project logo](docs/assets/dlt-dbt-databricks-logo.png)
 
@@ -46,14 +47,17 @@ a running SQL warehouse, and the [Databricks CLI](https://docs.databricks.com/de
 setup: [docs/setup-databricks.md](docs/setup-databricks.md).
 
 ```bash
-# 1. Install (venv + deps + dbt packages)
-make setup                  # or: uv sync --extra postgres && (cd transformation/dbt_databricks && uv run dbt deps)
-make doctor                 # offline readiness check for env, dbt parse, CLI, and bundle config
-
-# 2. Auth
-databricks auth login --host https://YOUR_HOST.cloud.databricks.com   # OAuth for dbt (no PAT)
+# 1. Configure the workspace connection
 cp .env.example .env        # add a PAT for dlt + your host/http_path
 cp transformation/dbt_databricks/profiles.yml.example transformation/dbt_databricks/profiles.yml
+set -a
+. ./.env
+set +a
+
+# 2. Install and check the connection (dbt opens browser OAuth on first authentication)
+make setup
+make doctor
+make dbt-debug
 
 # 3. Ingest with dlt, then transform with dbt
 make dlt-rest               # REST API → Unity Catalog (raw)
@@ -63,13 +67,18 @@ make dbt-build              # staging → marts (incl. the insurance-claims mode
 make e2e
 ```
 
-**No workspace yet?** Run the entire stack warehouse-free — the same dlt pipelines and dbt models
-against a local DuckDB file, ending with the quality gate on the real dbt artifacts:
+**No workspace yet?** Run the same dlt extraction and dbt models against DuckDB. A local HTTP server
+serves two posts and one comment. The quality gate evaluates the resulting dbt artifacts:
 
 ```bash
-uv sync --extra duckdb
+uv sync --locked --extra duckdb
+cp transformation/dbt_databricks/profiles.yml.example transformation/dbt_databricks/profiles.yml
+make dbt-deps
 make e2e-duckdb             # dlt → DuckDB → dbt build → agentic quality gate
 ```
+
+See the [DuckDB run guide](orchestration/README.md) for
+the expected output, a live JSONPlaceholder run and custom database paths.
 
 No `make` on Windows? Each target is a `uv run …` command — see the [`Makefile`](Makefile).
 
@@ -109,7 +118,7 @@ run together:
 - **Operational ingestion patterns**: incremental SQL extraction without reflection, REST parent-child
   loading, merge upserts, schema contracts, and table-format choices.
 - **Databricks deployment reality**: local OAuth for dbt, PAT/service-principal options for dlt,
-  SQL warehouse compute boundaries, and Asset Bundle orchestration.
+  SQL warehouse compute boundaries, and Declarative Automation Bundle orchestration.
 - **Analytics beyond toy data**: the claims models show how to handle reversals, null/negative money,
   line-detail grain, and warn-severity data quality checks without pretending real data is clean.
 

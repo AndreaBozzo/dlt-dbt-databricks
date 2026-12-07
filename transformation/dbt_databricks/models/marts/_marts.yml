@@ -18,3 +18,41 @@ models:
           - dbt_expectations.expect_column_values_to_be_between:
               arguments:
                 min_value: 0
+
+unit_tests:
+  - name: mart_post_engagement_merges_posts_when_comments_change
+    model: mart_post_engagement
+    overrides:
+      macros:
+        is_incremental: true
+    given:
+      # SQL fixtures supply their own types for the first build of the mart.
+      - input: ref('stg_rest_posts')
+        format: sql
+        rows: |
+          select 1 as post_id, 10 as user_id, 'First' as title, '100' as _dlt_load_id
+          union all select 2, 20, 'Second', '100'
+          union all select 3, 30, 'Third', '100'
+          union all select 4, 40, 'Fourth', '100'
+          union all select 5, 50, 'Fifth', '100'
+          union all select 6, 60, 'Sixth', '101'
+      - input: ref('int_post_comment_counts')
+        format: sql
+        rows: |
+          select 1 as post_id, 2 as comment_count, 2 as distinct_commenters
+          union all select 2, 2, 1
+      - input: this
+        format: sql
+        rows: |
+          select 1 as post_id, '100' as _dlt_load_id, 1 as comment_count, 1 as distinct_commenters
+          union all select 2, '100', 2, 2
+          union all select 3, '100', 1, 1
+          union all select 4, '100', 0, 0
+          union all select 6, '100', 0, 0
+    expect:
+      rows:
+        - {post_id: 1, comment_count: 2, distinct_commenters: 2, _dlt_load_id: "100"}
+        - {post_id: 2, comment_count: 2, distinct_commenters: 1, _dlt_load_id: "100"}
+        - {post_id: 3, comment_count: 0, distinct_commenters: 0, _dlt_load_id: "100"}
+        - {post_id: 5, comment_count: 0, distinct_commenters: 0, _dlt_load_id: "100"}
+        - {post_id: 6, comment_count: 0, distinct_commenters: 0, _dlt_load_id: "101"}

@@ -161,7 +161,8 @@ vars in the root `.env`** (`_common.py` calls `load_dotenv`). See
 
 ## Extending
 
-- New REST API: copy `rest_api_to_databricks.py`, change `base_url`/`resources`.
+- JSONPlaceholder-compatible API: pass `--base-url` to `rest_api_to_databricks.py`. For a different
+  contract, copy the example and adapt its resource definitions.
 - New DB: set `SOURCES__SQL_DATABASE__CREDENTIALS` and edit the `SOURCE_QUERY` / table; `uv sync
   --extra postgres` (or add the driver you need). The custom-resource pattern avoids schema
   reflection, so it works even against restricted read replicas.

@@ -12,6 +12,8 @@ The URLs the update radar fetches on each refresh. Keep this list curated.
 - dbt platform release notes: https://docs.getdbt.com/docs/dbt-versions/dbt-cloud-release-notes
 - Annual release notes (e.g. 2025/2026): https://docs.getdbt.com/docs/dbt-versions/2025-release-notes
 - dbt-databricks adapter releases: https://github.com/databricks/dbt-databricks/releases
+- Local Databricks profile and authentication:
+  https://docs.getdbt.com/docs/local/connect-data-platform/databricks-setup
 - About Fusion: https://docs.getdbt.com/docs/fusion/about-fusion
 - "What's shipped in dbt" blog: https://www.getdbt.com/blog
 
@@ -21,7 +23,7 @@ The URLs the update radar fetches on each refresh. Keep this list curated.
 - "What happened to Delta Live Tables (DLT)?":
   https://docs.databricks.com/aws/en/ldp/where-is-dlt
 - Platform release notes: https://docs.databricks.com/aws/en/release-notes/
-- Asset Bundle variables/auth config:
+- Declarative Automation Bundle variables and authentication:
   https://docs.databricks.com/aws/en/dev-tools/bundles/variables
 - Databricks SDK for Python releases:
   https://github.com/databricks/databricks-sdk-py/releases
