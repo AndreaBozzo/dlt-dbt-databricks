@@ -29,6 +29,7 @@ pending live checks.
 | Orchestration | [`orchestration/`](orchestration/) | local dlt→dbt runner with a **warehouse-free DuckDB lane** (what CI runs) + a validated **Databricks Asset Bundle** ([`databricks.yml`](databricks.yml), [deploy guide](docs/deploy-databricks-bundle.md)) |
 | Notebooks | [`notebooks/`](notebooks/) | Databricks notebook: dlt **zero-config** ingestion + claims-mart exploration |
 | Agentic scenario | [`orchestration/agentic_quality_gate.py`](orchestration/agentic_quality_gate.py), [`docs/agentic-quality-gate.md`](docs/agentic-quality-gate.md) | AI-ready claims quality gate: promote / review / block with deterministic evidence |
+| Gated publication | [`examples/dataprof_publication/`](examples/dataprof_publication/) | dataprof checks loaded rows, dbt tests a private mart, and DuckDB preserves the last accepted version |
 | Update radar | [`updates/`](updates/) | dated, sourced notes on dlt / dbt / Databricks changes |
 | Docs | [`docs/`](docs/) | Databricks setup, architecture, glossary |
 
@@ -79,6 +80,9 @@ make e2e-duckdb             # dlt → DuckDB → dbt build → agentic quality g
 
 See the [DuckDB run guide](orchestration/README.md) for
 the expected output, a live JSONPlaceholder run and custom database paths.
+
+The [dataprof publication example](examples/dataprof_publication/) also runs offline. It includes
+replay and failure tests and compares how to port the publication step to managed warehouses.
 
 No `make` on Windows? Each target is a `uv run …` command — see the [`Makefile`](Makefile).
 

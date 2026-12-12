@@ -71,7 +71,7 @@ jobs:
         run: uv python install 3.12
 
       - name: Install dependencies
-        run: uv sync --locked --extra duckdb
+        run: uv sync --locked --extra duckdb --extra dataprof
 
       - name: dbt deps + profiles
         working-directory: transformation/dbt_databricks
@@ -81,6 +81,9 @@ jobs:
 
       - name: dlt -> DuckDB -> dbt -> quality gate
         run: uv run python orchestration/run_e2e.py --lane duckdb
+
+      - name: Dataprof-gated publication
+        run: uv run --offline --locked --extra duckdb --extra dataprof python -m unittest discover -s examples/dataprof_publication -v
 
       - name: Upload gate packet
         if: always()

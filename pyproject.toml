@@ -27,6 +27,10 @@ postgres = ["psycopg2-binary>=2.9"]
 duckdb = [
     "dbt-duckdb>=1.9,<2",
 ]
+dataprof = [
+    "dataprof==0.15.1",
+    "filelock>=4.3.3,<5",
+]
 llm = [
     "anthropic>=0.40",
 ]
