@@ -4,6 +4,26 @@ Newest on top. Each entry dated + sourced.
 
 ---
 
+## 2026-12-14 — databricks-sdk v0.174.0–v0.176.0 available; repo stays on 0.157.0
+
+- **v0.174.0** (2026-12-09): adds `can_edit` permission level for jobs and pipelines. Breaking:
+  `step` removed from `SawtoothWindow`. Values with a trailing newline are now rejected in
+  user-agent strings, `SemVer.parse()` and retry delays.
+- **v0.175.0** (2026-12-10): adds `workspace_files_v2` service. Fixes `files.download`,
+  `download_to` and large uploads on SPOG hostnames.
+- **v0.176.0** (2026-12-14): adds `list_graph_elements()` for pipelines and Adobe Analytics
+  pipeline options. Breaking: `slack` removed from Lakewatch `ExportConfig`. Data-plane token
+  exchanges now retry on 429/503.
+- **Not adopted.** SDK 0.176.0 is available. dbt-databricks 1.13.1 requires `databricks-sdk<0.158.0`
+  and no newer adapter exists, so the lock stays at **0.157.0**.
+- dlt 1.33.0 and dbt-databricks 1.13.1 remain the latest releases. No example change warranted.
+
+Sources:
+- https://github.com/databricks/databricks-sdk-py/releases/tag/v0.176.0
+- https://pypi.org/pypi/dbt-databricks/json
+
+---
+
 ## 2026-11-16 — databricks-sdk v0.165.0 + v0.166.0 + v0.167.0 new; no repo change
 
 - **databricks-sdk v0.165.0** shipped **2026-11-11**:

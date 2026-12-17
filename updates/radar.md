@@ -6,6 +6,21 @@ and checked with `make radar-check`; see [README.md](README.md#available-versus-
 
 ---
 
+## 2026-12-14 — databricks-sdk 0.176.0 available; dlt and dbt-databricks unchanged
+
+- **Databricks SDK 0.176.0** (2026-12-14) is available, after 0.174.0 and 0.175.0. The lock stays
+  at **0.157.0** because dbt-databricks 1.13.1 requires `databricks-sdk<0.158.0`; no newer adapter
+  release raises that cap. See [databricks.md](databricks.md).
+- **dlt 1.33.0** and **dbt-databricks 1.13.1** are still the latest releases.
+- **Examples:** no change warranted; no new proposals.
+
+Sources:
+- https://github.com/databricks/databricks-sdk-py/releases/tag/v0.176.0
+- https://github.com/dlt-hub/dlt/releases
+- https://github.com/databricks/dbt-databricks/releases
+
+---
+
 ## 2026-12-07 — dlt 1.33.0 and dbt-databricks 1.13.1 adopted
 
 - **dlt 1.33.0** runs merge follow-up SQL transactionally on DuckDB. Databricks is outside

@@ -47,10 +47,10 @@ validation_note = "Local Databricks-target dbt parse passed. Warehouse authentic
 name = "databricks-sdk"
 
 [dependency.observed]
-version = "0.173.0"
-released = "2026-12-07"
-seen = "2026-12-07"
-source = "https://github.com/databricks/databricks-sdk-py/releases/tag/v0.173.0"
+version = "0.176.0"
+released = "2026-12-14"
+seen = "2026-12-14"
+source = "https://github.com/databricks/databricks-sdk-py/releases/tag/v0.176.0"
 
 [dependency.adopted]
 version = "0.157.0"
