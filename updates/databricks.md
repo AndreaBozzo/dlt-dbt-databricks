@@ -4,6 +4,21 @@ Newest on top. Each entry dated + sourced.
 
 ---
 
+## 2026-12-21 — databricks-sdk 0.179.0 available; repo stays on 0.157.0
+
+- **v0.179.0** (2026-12-21), after 0.177.0 (2026-12-16) and 0.178.0 (2026-12-17): adds a `knowledge`
+  service (`w.knowledge`). Breaking: the `state` field on `AssetGlobalDistributionStatus` and
+  `ProviderShareAssetGlobalDistributionStatus` now uses a new dataclass type. Fixes OAuth M2M and Azure
+  client-secret auth to pick up a rotated secret (one retry after `invalid_client`).
+- **Not adopted.** dbt-databricks 1.13.2 still requires `databricks-sdk<0.158.0`, so the lock stays
+  at **0.157.0**.
+
+Sources:
+- https://github.com/databricks/databricks-sdk-py/releases/tag/v0.179.0
+- https://raw.githubusercontent.com/databricks/dbt-databricks/v1.13.2/pyproject.toml
+
+---
+
 ## 2026-12-14 — databricks-sdk v0.174.0–v0.176.0 available; repo stays on 0.157.0
 
 - **v0.174.0** (2026-12-09): adds `can_edit` permission level for jobs and pipelines. Breaking:

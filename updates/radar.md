@@ -6,6 +6,23 @@ and checked with `make radar-check`; see [README.md](README.md#available-versus-
 
 ---
 
+## 2026-12-21 — dbt-databricks 1.13.2 and databricks-sdk 0.179.0 available; dlt unchanged
+
+- **dbt-databricks 1.13.2** (2026-12-18) is available: skips `OPTIMIZE` on Predictive-Optimization
+  liquid-clustered tables; **breaking** — undeclared row filters and column masks are now kept on
+  rebuilds. The repo uses none of these. See [dbt.md](dbt.md).
+- **Databricks SDK 0.179.0** (2026-12-21) is available. The lock stays at **0.157.0** because
+  dbt-databricks 1.13.2 still requires `databricks-sdk<0.158.0`. See [databricks.md](databricks.md).
+- **dlt 1.33.0** is still the latest release.
+- **Examples:** no change warranted; no new proposals.
+
+Sources:
+- https://github.com/databricks/dbt-databricks/releases/tag/v1.13.2
+- https://github.com/databricks/databricks-sdk-py/releases/tag/v0.179.0
+- https://github.com/dlt-hub/dlt/releases
+
+---
+
 ## 2026-12-14 — databricks-sdk 0.176.0 available; dlt and dbt-databricks unchanged
 
 - **Databricks SDK 0.176.0** (2026-12-14) is available, after 0.174.0 and 0.175.0. The lock stays
