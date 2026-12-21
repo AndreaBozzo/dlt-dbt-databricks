@@ -31,10 +31,10 @@ validation_note = "Local pytest and DuckDB end-to-end runs passed. Databricks de
 name = "dbt-databricks"
 
 [dependency.observed]
-version = "1.13.1"
-released = "2026-11-19"
-seen = "2026-11-23"
-source = "https://github.com/databricks/dbt-databricks/releases/tag/v1.13.1"
+version = "1.13.2"
+released = "2026-12-18"
+seen = "2026-12-21"
+source = "https://github.com/databricks/dbt-databricks/releases/tag/v1.13.2"
 
 [dependency.adopted]
 version = "1.13.1"
@@ -42,15 +42,17 @@ date = "2026-12-07"
 change = "https://github.com/AndreaBozzo/dlt-dbt-databricks/pull/79"
 validation = ["https://github.com/AndreaBozzo/dlt-dbt-databricks/pull/79"]
 validation_note = "Local Databricks-target dbt parse passed. Warehouse authentication and DDL are pending."
+# Required while observed is newer than adopted.
+adoption_note = "1.13.2 is available but not adopted; adoption is a separate change with its own validation."
 
 [[dependency]]
 name = "databricks-sdk"
 
 [dependency.observed]
-version = "0.176.0"
-released = "2026-12-14"
-seen = "2026-12-14"
-source = "https://github.com/databricks/databricks-sdk-py/releases/tag/v0.176.0"
+version = "0.179.0"
+released = "2026-12-21"
+seen = "2026-12-21"
+source = "https://github.com/databricks/databricks-sdk-py/releases/tag/v0.179.0"
 
 [dependency.adopted]
 version = "0.157.0"
@@ -59,7 +61,7 @@ change = "https://github.com/AndreaBozzo/dlt-dbt-databricks/pull/79"
 validation = ["https://github.com/AndreaBozzo/dlt-dbt-databricks/pull/79"]
 validation_note = "The SDK resolves and imports with the adapter. Workspace API calls are pending."
 # Required while observed is newer than adopted.
-adoption_note = "dbt-databricks 1.13.1 requires databricks-sdk<0.158.0."
+adoption_note = "dbt-databricks 1.13.1 and 1.13.2 require databricks-sdk<0.158.0."
 
 [[claim]]
 id = "certifi-floor-from-dbt-databricks-1.12.8"

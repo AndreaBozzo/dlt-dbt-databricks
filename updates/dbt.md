@@ -4,6 +4,24 @@ Newest on top. Each entry dated + sourced.
 
 ---
 
+## 2026-12-21 — dbt-databricks 1.13.2 available; SDK cap unchanged
+
+- **dbt-databricks v1.13.2** (2026-12-18) is available. It skips the post-build `OPTIMIZE` on
+  `liquid_clustered_by` tables that Predictive Optimization maintains (`skip_optimize: false` forces it)
+  and allows dbt-core 1.12.8.
+- **Breaking:** row filters and column masks a model does not declare are now kept during
+  `CREATE OR REPLACE` rebuilds and incremental runs. Dropping a policy by removing it from dbt config
+  no longer works; drop it in Databricks or with a post-hook.
+- **SDK cap unchanged:** `databricks-sdk>=0.68.0, <0.158.0`. The lock stays at 0.157.0.
+- **Not adopted.** This repo uses no liquid clustering, row filters or column masks, so none of the
+  changes affect current models. Adoption is a separate change with its own validation.
+
+Sources:
+- https://github.com/databricks/dbt-databricks/releases/tag/v1.13.2
+- https://raw.githubusercontent.com/databricks/dbt-databricks/v1.13.2/pyproject.toml
+
+---
+
 ## 2026-10-31: repo adopts dbt-databricks 1.13.0
 
 - Updated the lockfile and project/Asset Bundle floor to 1.13.0. dbt-core remains 1.12.0,
