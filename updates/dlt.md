@@ -4,6 +4,24 @@ Newest on top. Each entry dated + sourced.
 
 ---
 
+## 2026-12-28 — dlt 1.34.0 available; repo stays on 1.33.0
+
+- **dlt 1.34.0** (2026-12-22) is available. Load jobs that finished before a crash or connection failure
+  are no longer loaded again (previously duplicated rows on duckdb, mssql and postgres). `dlt.dataset()`
+  accepts `foreign_datasets` for SQL joins across datasets on one destination. `sql_database` can read
+  Arrow from SQL Server and Oracle drivers; several changes reduce duckdb memory use.
+- ClickHouse: `merge` into multi-replica `ReplicatedMergeTree` tables now fails before loading.
+- **Breaking notes:** `orjson` replaced by the `meteorjson` fork; trace timestamps are UTC `datetime`
+  instead of `pendulum.DateTime`; `postgresql://` uses psycopg2 on SQLAlchemy 2.1.
+- The release notes mention no Databricks-specific change.
+- **Not adopted.** The lock stays at **1.33.0**. Adoption is a separate change with its own validation.
+
+Sources:
+- https://github.com/dlt-hub/dlt/releases/tag/1.34.0
+- https://pypi.org/pypi/dlt/json
+
+---
+
 ## 2026-10-31: repo adopts 1.32.0 and implements the snapshot CDC proposal
 
 - Raised the project and Asset Bundle floors to dlt 1.32.0 and updated the lockfile.

@@ -6,6 +6,23 @@ and checked with `make radar-check`; see [README.md](README.md#available-versus-
 
 ---
 
+## 2026-12-28 — dlt 1.34.0 and databricks-sdk 0.180.0 available; dbt-databricks unchanged
+
+- **dlt 1.34.0** (2026-12-22) is available: no re-load of load jobs that finished before a crash,
+  `foreign_datasets` for cross-dataset SQL, ClickHouse and `sql_database` improvements; no
+  Databricks-specific change. The lock stays at **1.33.0**. See [dlt.md](dlt.md).
+- **Databricks SDK 0.180.0** (2026-12-22) is available. The lock stays at **0.157.0** because
+  dbt-databricks 1.13.2 (still the latest) requires `databricks-sdk<0.158.0`. See [databricks.md](databricks.md).
+- **dbt-databricks 1.13.2** is still the latest release.
+- **Examples:** no change warranted; no new proposals.
+
+Sources:
+- https://github.com/dlt-hub/dlt/releases/tag/1.34.0
+- https://github.com/databricks/databricks-sdk-py/releases/tag/v0.180.0
+- https://pypi.org/pypi/dbt-databricks/json
+
+---
+
 ## 2026-12-21 — dbt-databricks 1.13.2 and databricks-sdk 0.179.0 available; dlt unchanged
 
 - **dbt-databricks 1.13.2** (2026-12-18) is available: skips `OPTIMIZE` on Predictive-Optimization

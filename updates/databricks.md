@@ -4,6 +4,21 @@ Newest on top. Each entry dated + sourced.
 
 ---
 
+## 2026-12-28 — databricks-sdk 0.180.0 available; repo stays on 0.157.0
+
+- **v0.180.0** (2026-12-22): adds `compute_type` / `effective_compute_type` on `apps.App`, Power BI
+  incremental-refresh fields on `jobs.PowerBiTable` / `jobs.PowerBiTask`, and
+  `disable_domain_creation` on `RestrictWorkspaceAdminsMessage`. Breaking: the `finalizing` enum value
+  was removed from `aifunctions.BatchStatus`.
+- **Not adopted.** dbt-databricks 1.13.2 (still the latest) requires `databricks-sdk<0.158.0`, so the
+  lock stays at **0.157.0**.
+
+Sources:
+- https://github.com/databricks/databricks-sdk-py/releases/tag/v0.180.0
+- https://pypi.org/pypi/dbt-databricks/json
+
+---
+
 ## 2026-12-21 — databricks-sdk 0.179.0 available; repo stays on 0.157.0
 
 - **v0.179.0** (2026-12-21), after 0.177.0 (2026-12-16) and 0.178.0 (2026-12-17): adds a `knowledge`
