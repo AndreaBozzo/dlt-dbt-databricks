@@ -15,10 +15,10 @@
 name = "dlt"
 
 [dependency.observed]
-version = "1.33.0"
-released = "2026-12-02"
-seen = "2026-12-07"
-source = "https://github.com/dlt-hub/dlt/releases/tag/1.33.0"
+version = "1.34.0"
+released = "2026-12-22"
+seen = "2026-12-28"
+source = "https://github.com/dlt-hub/dlt/releases/tag/1.34.0"
 
 [dependency.adopted]
 version = "1.33.0"
@@ -26,6 +26,8 @@ date = "2026-12-07"
 change = "https://github.com/AndreaBozzo/dlt-dbt-databricks/pull/79"
 validation = ["https://github.com/AndreaBozzo/dlt-dbt-databricks/pull/79"]
 validation_note = "Local pytest and DuckDB end-to-end runs passed. Databricks destination execution is pending."
+# Required while observed is newer than adopted.
+adoption_note = "1.34.0 is available but not adopted; adoption is a separate change with its own validation."
 
 [[dependency]]
 name = "dbt-databricks"
@@ -49,10 +51,10 @@ adoption_note = "1.13.2 is available but not adopted; adoption is a separate cha
 name = "databricks-sdk"
 
 [dependency.observed]
-version = "0.179.0"
-released = "2026-12-21"
-seen = "2026-12-21"
-source = "https://github.com/databricks/databricks-sdk-py/releases/tag/v0.179.0"
+version = "0.180.0"
+released = "2026-12-22"
+seen = "2026-12-28"
+source = "https://github.com/databricks/databricks-sdk-py/releases/tag/v0.180.0"
 
 [dependency.adopted]
 version = "0.157.0"
